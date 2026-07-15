@@ -1,0 +1,61 @@
+# Engine configuration. Risk caps are enforced in code (engine/execution.py).
+mode: paper            # paper | live | record
+
+kalshi:
+  series_ticker: KXWCGAME
+  # Track these events; empty list = auto-discover all open KXWCGAME events today.
+  # Pinned to France-Morocco for the M1 paper test (kickoff 2026-07-09 23:00Z).
+  event_tickers:
+    - KXWCGAME-26JUL09FRAMAR
+
+feeds:
+  kalshi_live:
+    enabled: true                # PRIMARY: Kalshi's own RunningBall/Sportradar feed (needs auth). Fastest legit source; also the settlement authority.
+    poll_secs: 2                 # /live_data/batch — one request covers all tracked matches
+  espn:
+    enabled: true                # cross-check / backup (public, no auth, also a Kalshi settlement source)
+    league: fifa.world           # ESPN league slug for the men's World Cup
+    poll_secs: 3                 # one request covers all live matches
+  polymarket:
+    enabled: true
+    # mid-move in a match token that fires a goal_hint
+    trigger_move_cents: 6
+    trigger_window_secs: 8
+  sofascore:
+    enabled: false               # backup only; api.sofascore.com returns 403 (Cloudflare) from this host
+    live_list_poll_secs: 60      # find our matches' event ids
+    incident_poll_secs: 5        # per tracked live match
+  real_notif:
+    enabled: false               # experimental; needs Full Disk Access + iPhone Mirroring
+    poll_ms: 500
+  kalshi_scores:
+    enabled: false               # pending endpoint discovery (M1)
+
+strategy:
+  # trade on a single fast hint, or wait for confirmation
+  trade_on_single_hint: false
+  confirm_timeout_secs: 20       # hint with no confirm within this -> stand down
+  max_entry_price: 0.85          # skip if scoring team already above this
+  max_chase_cents: 5             # IOC limit = pre-goal ask + this
+  min_book_depth_contracts: 50
+  # Adaptive exit. Goals reprice the winner market 20-70c (see ARG-EGY analysis),
+  # so we ride the move with a trailing stop instead of a fixed target, cut
+  # reversals fast (momentum reverses — ARG came back from 0-2), and bail if the
+  # reprice never comes. Tune these on live goal data (M1).
+  exit:
+    arm_trail_cents: 4           # profit needed before the trailing stop arms (let the move develop)
+    trail_stop_cents: 4          # once armed, sell if bid falls this far from its peak
+    stop_loss_cents: 6           # sell if bid falls this far below entry (reversal / VAR-disallowed)
+    no_reprice_secs: 45          # if never up arm_trail by now, the goal didn't move the market -> bail
+    max_hold_secs: 300           # hard safety exit
+
+risk:
+  per_trade_dollars: 25
+  per_match_dollars: 50
+  daily_loss_limit_dollars: 100
+  max_concurrent_positions: 2
+  kill_switch_file: data/KILL    # if this file exists, no new orders
+
+journal:
+  db_path: data/journal.sqlite
+  tick_buffer_secs: 120

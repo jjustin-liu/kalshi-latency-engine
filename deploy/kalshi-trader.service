@@ -1,0 +1,18 @@
+[Unit]
+Description=Kalshi goal->advance live trader
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/home/ubuntu/kalshi
+# EDIT the milestone id + gamecode for the match before enabling:
+ExecStart=/home/ubuntu/.local/bin/uv run python -m kalshi_speed.tools.goal_advance_live MILESTONE_ID GAMECODE
+Restart=on-failure
+RestartSec=3
+StandardOutput=append:/home/ubuntu/kalshi/data/goal_live.log
+StandardError=append:/home/ubuntu/kalshi/data/goal_live.log
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,14 @@
+.env
+*.pem
+data/
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+*.egg-info/
+
+# personal/portfolio exclusions
+*.png
+*.jpg
+progress.md
+kalshi_private_key*.pem
